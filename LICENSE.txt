@@ -1,0 +1,39 @@
+BMD Studio v1.0 — Licence
+=========================
+
+Copyright (c) 2026. All rights reserved.
+
+1. EVALUATION / PERSONAL USE
+   You may download, install and use this software free of charge for evaluation,
+   research and teaching purposes, on any number of your own machines.
+
+2. REDISTRIBUTION
+   You may not redistribute, resell, sublicense, bundle or host this software
+   (including the compiled binary or its OpenCV runtime) without written
+   permission from the author.
+
+3. COMMERCIAL / OEM USE
+   Embedding this software, or substantial parts of it, in a product or service
+   that is sold requires a separate written agreement.
+
+4. THIRD PARTY
+   This software links against OpenCV, which is distributed under the
+   Apache License 2.0. See https://opencv.org/license/
+
+5. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+6. NOT A MEDICAL DEVICE
+   This software is for research use only (RUO). It is not a medical device, it
+   has not been cleared or approved by any regulatory body, and it must not be
+   used for diagnosis, treatment planning or any clinical decision. The "BMD
+   Index" it reports is a relative image-derived surrogate, not a calibrated
+   bone mineral density value in mg/cm².
+
+7. LIABILITY
+   IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY ARISING FROM THE USE OF THIS SOFTWARE.
+
+Contact: your.email@example.com

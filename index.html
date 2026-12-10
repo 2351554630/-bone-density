@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMD Studio — DXA / X-ray Bone Density Analysis (Windows)</title>
+<meta name="description" content="Desktop tool that turns DXA and X-ray DICOM files into clean, measurable bone-density reports. Auto-orientation, adaptive windowing, ROI measurement, one-click export.">
+<style>
+  :root{
+    --panel:#101520; --canvas:#161c28; --line:#26303f;
+    --text:#d8e2f0; --dim:#8b9cba; --accent:#48a0ff; --accent2:#34d17b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--panel); color:var(--text);
+    font:16px/1.65 "Segoe UI",system-ui,-apple-system,"Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+
+  header{padding:72px 0 56px;background:
+     radial-gradient(900px 400px at 20% -10%,rgba(72,160,255,.16),transparent 70%),
+     radial-gradient(700px 380px at 90% 0%,rgba(52,209,123,.10),transparent 70%);
+     border-bottom:1px solid var(--line)}
+  .eyebrow{color:var(--accent2);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+  h1{margin:0 0 16px;font-size:44px;line-height:1.15;font-weight:700;letter-spacing:-.5px}
+  h1 span{color:var(--accent)}
+  .sub{font-size:19px;color:var(--dim);max-width:720px;margin:0 0 30px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-block;padding:14px 26px;border-radius:10px;font-weight:600;font-size:16px;
+       border:1px solid transparent;transition:.15s}
+  .btn-primary{background:var(--accent);color:#04121f}
+  .btn-primary:hover{background:#6bb2ff;text-decoration:none}
+  .btn-ghost{border-color:#33415a;color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent);text-decoration:none}
+  .meta{color:#6d7d99;font-size:14px;margin-top:18px}
+
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:29px;margin:0 0 10px;font-weight:650;letter-spacing:-.3px}
+  .lead{color:var(--dim);margin:0 0 34px;max-width:760px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+  .card{background:var(--canvas);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:17px;font-weight:650}
+  .card p{margin:0;color:var(--dim);font-size:15px}
+
+  .shots{display:grid;gap:18px}
+  .shot{background:var(--canvas);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .shot img{display:block;width:100%;height:auto}
+  .shot figcaption{padding:12px 16px;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{color:var(--dim);width:210px}
+
+  pre{background:var(--canvas);border:1px solid var(--line);border-radius:12px;padding:18px;
+      overflow:auto;font:14px/1.55 Consolas,monospace;color:#b9c8e2}
+
+  .hire{background:linear-gradient(135deg,rgba(72,160,255,.14),rgba(52,209,123,.08));
+        border:1px solid #2c4664;border-radius:16px;padding:32px}
+  .hire h2{margin-top:0}
+  .steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+  .steps li{padding-left:30px;position:relative;color:var(--dim)}
+  .steps li::before{content:"";position:absolute;left:8px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--accent2)}
+
+  footer{padding:44px 0 64px;color:#6d7d99;font-size:14px}
+  .disclaimer{border-left:3px solid #8a6d1f;padding:14px 18px;background:rgba(138,109,31,.08);
+              color:#b7a068;border-radius:0 10px 10px 0;font-size:14px;margin-top:26px}
+  .lang{position:fixed;top:14px;right:18px;font-size:13px}
+  .lang button{background:var(--canvas);border:1px solid var(--line);color:var(--dim);
+               border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .lang button.on{border-color:var(--accent);color:var(--accent)}
+  [data-zh]{display:none}
+  body.zh [data-zh]{display:block}
+  body.zh [data-en]{display:none}
+  @media(max-width:640px){h1{font-size:32px}header{padding:52px 0 40px}}
+</style>
+</head>
+<body>
+<div class="lang">
+  <button id="btn-en" class="on" onclick="setLang('en')">EN</button>
+  <button id="btn-zh" onclick="setLang('zh')">中文</button>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow" data-en>Windows desktop tool · Research use</div>
+    <div class="eyebrow" data-zh>Windows 桌面工具 · 科研用途</div>
+    <h1 data-en>See the bone.<br><span>Measure it in one drag.</span></h1>
+    <h1 data-zh>看清骨头,<br><span>框一下就能测。</span></h1>
+    <p class="sub" data-en>BMD Studio opens DXA and X-ray DICOM files and gives you a clean,
+      high-contrast bone view, an adjustable segmentation, and a numeric report — in seconds,
+      fully offline, no PACS required.</p>
+    <p class="sub" data-zh>BMD Studio 打开 DXA / X 光 DICOM 文件,自动转正、自动拉对比度、
+      做骨分割,框选任意区域即可出数值报告。全程离线,不需要 PACS。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#download" data-en>Download for Windows</a>
+      <a class="btn btn-primary" href="#download" data-zh>下载 Windows 版</a>
+      <a class="btn btn-ghost" href="#hire" data-en>Need a custom build?</a>
+      <a class="btn btn-ghost" href="#hire" data-zh>需要定制开发?</a>
+    </div>
+    <div class="meta" data-en>v1.0 · 34 MB zip · Windows 10/11 x64 · no install, no runtime needed</div>
+    <div class="meta" data-zh>v1.0 · 34 MB 压缩包 · Windows 10/11 x64 · 免安装、免运行库</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2 data-en>Why it is useful</h2>
+    <h2 data-zh>它能解决什么</h2>
+    <p class="lead" data-en>Most viewer software shows you a raw scan with burnt-in annotation lines and washes out the
+      trabecular detail. BMD Studio separates bone from soft tissue, keeps the original annotation line as a
+      coloured overlay instead of recomputing it, and reports what you actually selected.</p>
+    <p class="lead" data-zh>普通看图软件只会显示原始扫描,标注线糊在像素里,骨小梁细节全丢。BMD Studio
+      把骨与软组织分开、保留原图标注线并染成醒目颜色(而不是自己乱画一条),再把你框选的那一块换算成数字。</p>
+    <div class="grid">
+      <div class="card">
+        <h3 data-en>Auto-orientation</h3><h3 data-zh>自动转正</h3>
+        <p data-en>DXA strips are stored sideways. The scan is rotated upright automatically, with a manual 90° cycle as backup.</p>
+        <p data-zh>DXA 图像常是横着存的,程序自动转正,也可手动 90° 循环旋转。</p>
+      </div>
+      <div class="card">
+        <h3 data-en>Adaptive windowing</h3><h3 data-zh>自适应窗宽</h3>
+        <p data-en>Percentile-based stretch plus gamma, so low-contrast scans do not come out as a grey mush.</p>
+        <p data-zh>分位数拉伸 + 自适应 gamma,低对比度片不会糊成一片灰。</p>
+      </div>
+      <div class="card">
+        <h3 data-en>Bone enhancement</h3><h3 data-zh>骨结构增强</h3>
+        <p data-en>Soft tissue suppressed, trabecular detail boosted, cortical bone compressed so edges stay visible.</p>
+        <p data-zh>软组织压制、骨小梁增强、皮质骨压缩,边缘细节保留。</p>
+      </div>
+      <div class="card">
+        <h3 data-en>Drag-to-measure ROI</h3><h3 data-zh>拖框即时测量</h3>
+        <p data-en>Drag a box over one vertebra or the distal radius; the cutoff re-derives itself for that region.</p>
+        <p data-zh>在某节椎体或桡骨远端上拖一个框,阈值会自动按该区域重算。</p>
+      </div>
+      <div class="card">
+        <h3 data-en>Numbers, not vibes</h3><h3 data-zh>给数字,不给感觉</h3>
+        <p data-en>Bone pixels, area ratio, mean attenuation, bone width, and a 0–100 BMD index.</p>
+        <p data-zh>骨像素数、面积比、平均衰减、骨宽度,以及 0–100 的 BMD 指数。</p>
+      </div>
+      <div class="card">
+        <h3 data-en>Clean export</h3><h3 data-zh>干净导出</h3>
+        <p data-en>Annotated PNG plus a plain-text report you can paste into a slide or a paper draft.</p>
+        <p data-zh>导出带标注的 PNG 和纯文本报告,可直接贴进 PPT 或论文初稿。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 data-en>Screenshots</h2>
+    <h2 data-zh>界面截图</h2>
+    <p class="lead" data-en>Three built-in samples ship with the app: the annotation line of the source image is
+      recoloured green, so you can see exactly what the report is measuring.</p>
+    <p class="lead" data-zh>程序自带三个示例:原图里的标注线被染成绿色,报告测的是哪一块一目了然。</p>
+    <div class="shots">
+      <figure class="shot">
+        <img src="assets/screenshot_spine.png" alt="Spine DXA analysis with green annotation overlay">
+        <figcaption data-en><strong>Spine</strong> — lumbar vertebra, bone ratio 25.0%, BMD index 66.1</figcaption>
+        <figcaption data-zh><strong>脊柱</strong> — 腰椎,骨占比 25.0%,BMD 指数 66.1</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/screenshot_forearm.png" alt="Forearm DXA analysis">
+        <figcaption data-en><strong>Forearm</strong> — distal radius, the usual osteoporosis screening site</figcaption>
+        <figcaption data-zh><strong>前臂</strong> — 桡骨远端,骨质疏松筛查最常用的部位</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/screenshot_hip.png" alt="Hip DXA analysis">
+        <figcaption data-en><strong>Hip</strong> — femoral neck region, measured without a pre-drawn ROI</figcaption>
+        <figcaption data-zh><strong>髋部</strong> — 股骨颈区域,未预先画框也能自动分割</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2 data-en>Download &amp; run</h2>
+    <h2 data-zh>下载与运行</h2>
+    <p class="lead" data-en>Single zip, no installer, no Visual C++ runtime needed.</p>
+    <p class="lead" data-zh>单个压缩包,免安装,不需要装 VC++ 运行库。</p>
+    <div class="cta" style="margin-bottom:26px">
+      <!-- the zip sits next to this page, so GitHub Pages serves it directly;
+           if you move it to Releases, swap this href for the release asset URL -->
+      <a class="btn btn-primary" id="dl" href="BMDStudio_v1.0_win64.zip" download>BMDStudio_v1.0_win64.zip (33 MB)</a>
+    </div>
+    <pre>1. Unzip anywhere
+2. Double-click BMDStudio.exe
+3. Click a sample button (Forearm / Spine / Hip) or "Open DICOM..."
+
+Optional command line:
+   BMDStudio.exe "path\to\scan.dcm"
+   BMDStudio.exe --export "in.dcm" "out.png"
+   BMDStudio.exe --to-dcm "in.png" "out.dcm"</pre>
+    <table style="margin-top:26px">
+      <tr><td data-en>Formats in</td><td data-zh>输入格式</td>
+        <td>DICOM (.dcm, uncompressed explicit-VR LE) · PNG · JPG · BMP · TIF</td></tr>
+      <tr><td data-en>Formats out</td><td data-zh>输出格式</td>
+        <td>PNG · DICOM (8-bit RGB / 16-bit mono) · TXT report</td></tr>
+      <tr><td data-en>System</td><td data-zh>系统要求</td>
+        <td>Windows 10 / 11 · x64 · OpenCV runtime bundled</td></tr>
+      <tr><td data-en>Privacy</td><td data-zh>隐私</td>
+        <td data-en>Fully offline. No upload, no telemetry, no network call.</td>
+        <td data-zh>完全离线。不上传、不埋点、不联网。</td></tr>
+    </table>
+    <div class="disclaimer" data-en><strong>Research use only (RUO).</strong> "BMD Index" is a 0–100 surrogate
+      derived from image attenuation, not a calibrated clinical bone mineral density value (mg/cm²).
+      This software is not a medical device and must not be used for diagnosis or treatment decisions.</div>
+    <div class="disclaimer" data-zh><strong>仅供科研使用(RUO)。</strong>“BMD 指数”是由图像衰减推导的 0–100
+      替代指标,并非经过定标的临床骨密度值(mg/cm²)。本软件不是医疗器械,不得用于诊断或治疗决策。</div>
+  </div>
+</section>
+
+<section id="hire">
+  <div class="wrap">
+    <div class="hire">
+      <h2 data-en>Need something built for your own data?</h2>
+      <h2 data-zh>想针对你自己的数据做一个?</h2>
+      <p class="lead" data-en>I build small, focused imaging tools like this one: DICOM parsing, batch processing,
+        segmentation, measurement reports, automation scripts. Typical turnaround is 3–7 days.</p>
+      <p class="lead" data-zh>我做的就是这个方向:小体量、专用型的医学影像工具 —— DICOM 解析、批量处理、
+        分割测量、报告生成、自动化脚本。常规交付 3~7 天。</p>
+      <ul class="steps">
+        <li data-en>Send me 1–2 anonymised sample files and a sentence about the measurement you need.</li>
+        <li data-zh>给我 1~2 个脱敏样本文件,加一句你要测什么。</li>
+        <li data-en>You get a fixed quote and a delivery date before any payment.</li>
+        <li data-zh>先报价、先定交期,满意再付款。</li>
+        <li data-en>Source code and a standalone .exe are included at handover.</li>
+        <li data-zh>交付包含源码和可独立运行的 exe。</li>
+      </ul>
+      <div class="cta" style="margin-top:26px">
+        <!-- replace with your real contact / profile links -->
+        <a class="btn btn-primary" href="mailto:your.email@example.com">your.email@example.com</a>
+        <a class="btn btn-ghost" href="#">Fiverr profile</a>
+        <a class="btn btn-ghost" href="#">Upwork profile</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div data-en>BMD Studio v1.0 · Built with C++17, Win32 and OpenCV. · © 2026</div>
+    <div data-zh>BMD Studio v1.0 · 使用 C++17 / Win32 / OpenCV 构建 · © 2026</div>
+  </div>
+</footer>
+
+<script>
+function setLang(l){
+  document.body.classList.toggle('zh', l === 'zh');
+  document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+  document.getElementById('btn-en').classList.toggle('on', l === 'en');
+  document.getElementById('btn-zh').classList.toggle('on', l === 'zh');
+}
+</script>
+</body>
+</html>
