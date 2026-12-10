@@ -257,5 +257,39 @@ function setLang(l){
   document.getElementById('btn-zh').classList.toggle('on', l === 'zh');
 }
 </script>
+
+<script>
+// --- lightweight, registration-free counters -------------------------------
+// Hits are fire-and-forget: if a request fails the page is completely unaffected.
+(function () {
+  var NS = "2351554630-bmd";
+  var API = "https://abacus.jasoncameron.dev/";
+  function hit(k) {
+    try { fetch(API + "hit/" + NS + "/" + k, { mode: "cors" }).catch(function () {}); } catch (e) {}
+  }
+  try {
+    if (!sessionStorage.getItem("bmd_seen")) {
+      sessionStorage.setItem("bmd_seen", "1");
+      hit("visits");
+    }
+  } catch (e) { hit("visits"); }
+
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
+    if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (h.indexOf(".zip") >= 0) hit("downloads");
+    else if (h.indexOf("mailto:") === 0) hit("hire_clicks");
+  }, true);
+
+  fetch(API + "get/" + NS + "/visits")
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var el = document.getElementById("visitcount");
+      if (el && j && typeof j.value === "number") el.textContent = j.value;
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>
